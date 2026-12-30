@@ -1,19 +1,23 @@
 {
   "files": {
     ".bindery/README.md": "1b5f529980cfb1189e10d5cd675092c374d13453d79ba5e9e6d43c89e8614726",
+    ".bindery/book.json": "751c6f1b32858c7d00c03c0f41ce9aedea77c0e3f3ffe4e8d6857c6e179a68b2",
     ".bindery/check.mjs": "b13522686632fe653f6bd7955375925183cd81a3b3965d34b1a99f44aff4e1a7",
     ".bindery/clean.mjs": "e57db70e18de579b8a7eaad261e0f2fc145ef64020fb7d626739cb9d6e0de6d2",
-    ".bindery/eleventy-reader.tgz": "22a775e6ff26be56cc875f0f07dd8d96a0370f6e9fcad949bd362455fb06dab5",
-    ".bindery/eleventy-tools.tgz": "e930a513c7083048e4c6654d5b642d3a118ed5454a4c9d285f6e33acae0b4973",
+    ".bindery/eleventy-reader.tgz": "2d6497e93ac6caf601f6ff198d8c0604de37aa31e85d111fbdc31ad0ab88ad67",
+    ".bindery/eleventy-tools.tgz": "aa8396b224805a6bca0ef27b83d8d33b0e9799a4b07e56e63b5b8c0d7d600237",
     ".github/actions/eleventy-setup/action.yml": "5344f3235dcc2dd04fff7713278cb1a9d2e09038e1dd630ce66e9837574f31f6",
-    ".github/workflows/deploy.yml": "daf58db02e59293545e88e9910bc9e8fdbf69b67b1cfcb63d5b8aae493711757",
-    "scripts/verify-site.mjs": "b3a2d5f296ce005221751852f27a8db0499c3fe6b48e3ca09b7f0ea8ae138a7c"
+    ".github/workflows/deploy.yml": "2e9fda2a2668c1a3e0c14911a89cc09350e3d7cc1056f47c1862576b424e0857",
+    "_includes/layouts/default.njk": "2ea5fe6cad03b685d93212e9cd197b6af636c9d0a3f3f79e4e099e8aaffc9145",
+    "lib/domutils-compat/index.js": "3b33e36c2d33ae92ab6dd81bf2916a97f92e048d56d676b0c6ce9bcbd1103dee",
+    "lib/domutils-compat/package.json": "fbc8220424e877b1b6461501cb71ff8220e20650ebc78ce9233ef3f06ec48852",
+    "scripts/verify-site.mjs": "4caf9d5f144560d4cc590350470871b556cc8608e1c2ec6988f0ddd53a0be69c"
   },
   "packageManager": "npm@11.20.0",
   "packages": {
     "@11ty/eleventy": "4.0.0-alpha.13",
-    "@quadriviumpress/eleventy-reader": "1.1.0",
-    "@quadriviumpress/eleventy-tools": "1.1.0"
+    "@quadriviumpress/eleventy-reader": "1.2.0",
+    "@quadriviumpress/eleventy-tools": "1.2.0"
   },
   "scripts": {
     "book:assets": "npm run update:vendor --if-present",
@@ -21,8 +25,8 @@
     "book:build": "npm run book:assets && npm run build && npm run generate:search-index",
     "book:check": "npm run book:audit && npm run book:build && npm run book:verify",
     "book:clean": "node .bindery/clean.mjs",
-    "book:pdf": "node node_modules/@quadriviumpress/eleventy-tools/pdf.js college-physics-textbook",
-    "book:release": "npm run book:check && npm run book:pdf && npm run book:check && node node_modules/@quadriviumpress/eleventy-tools/pdf.js college-physics-textbook --verify",
+    "book:pdf": "node node_modules/@quadriviumpress/eleventy-tools/pdf.js",
+    "book:release": "npm run book:check && npm run book:pdf && npm run book:check && node node_modules/@quadriviumpress/eleventy-tools/pdf.js --verify",
     "book:serve": "npm run book:assets && npm run serve",
     "book:verify": "node scripts/verify-site.mjs",
     "verify": "node scripts/verify-site.mjs"
