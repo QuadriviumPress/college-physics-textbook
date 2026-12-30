@@ -1,3 +1,4 @@
+import { existsSync } from 'node:fs';
 import { addReader } from '@quadriviumpress/eleventy-reader';
 import { createMarkdown } from './lib/eleventy/markdown.js';
 
@@ -9,6 +10,9 @@ const PATH_PREFIX = process.env.VERCEL ? '/' : '/college-physics-textbook/';
 
 export default function (eleventyConfig) {
   addReader(eleventyConfig, 'markdown');
+  eleventyConfig.addGlobalData('chapterPdfs', existsSync('assets/pdf/chapter-01-complete.pdf'));
+  eleventyConfig.addGlobalData('completePdf', existsSync('assets/pdf/complete-book.pdf'));
+  eleventyConfig.addGlobalData('cacheVersion', Date.now().toString());
   for (const part of ['chtml', 'chtml.js']) {
     eleventyConfig.addPassthroughCopy({
       [`node_modules/@mathjax/mathjax-newcm-font/${part}`]: `assets/js/mathjax/fonts/mathjax-newcm-font/${part}`,

@@ -11,6 +11,8 @@ Use Node 26 and npm 11. Run these commands from the book root.
 - `npm run book:check` prepares assets, builds HTML and search, and verifies the site.
 - `npm run book:release` prepares the final Pages artifact in `_site`.
 
+Install qpdf to assemble chapters from the introduction and section PDFs.
+
 Run `npx playwright install chromium` before a release. The release
 generates PDFs from the first build and checks them after the final build.
 

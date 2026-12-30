@@ -3,8 +3,9 @@ permalink: /sw.js
 eleventyExcludeFromCollections: true
 ---
 // Service Worker for Physics Book PWA
-const CACHE_VERSION = '2026-12-30-reader';
-const CACHE_NAME = `physics-book-${CACHE_VERSION}`;
+const CACHE_VERSION = '{{ cacheVersion }}';
+const SCOPE = `qp:${self.registration.scope}:`;
+const CACHE_NAME = `${SCOPE}precache-${CACHE_VERSION}`;
 const BASE_URL = '{{ "/" | url }}';
 
 console.log(`Service Worker: Version ${CACHE_VERSION}`);
@@ -59,6 +60,7 @@ self.addEventListener('install', event => {
       })
       .catch(error => {
         console.error('Service Worker: Failed to cache core files:', error);
+        throw error;
       })
   );
 });
@@ -73,7 +75,9 @@ self.addEventListener('activate', event => {
       .then(cacheNames => {
         return Promise.all(
           cacheNames.map(name => {
-            if (name.startsWith('physics-book-') && name !== CACHE_NAME) {
+            if ((name.startsWith(SCOPE) && name !== CACHE_NAME) ||
+                name === 'physics-book-2026-07-07-mathjax-a11y' ||
+                name === 'physics-book-2026-12-30-reader') {
               console.log('Service Worker: Deleting old cache:', name);
               return caches.delete(name);
             }
@@ -95,14 +99,14 @@ self.addEventListener('fetch', event => {
   }
 
   // Skip external requests (CDNs, etc.)
-  if (!event.request.url.startsWith(self.location.origin)) {
+  if (!event.request.url.startsWith(self.registration.scope)) {
     return;
   }
 
   // Cache First strategy for search index (for offline support)
   if (event.request.url.includes('search_index.json')) {
     event.respondWith(
-      caches.match(event.request).then(cachedResponse => {
+      caches.match(event.request, { cacheName: CACHE_NAME }).then(cachedResponse => {
         if (cachedResponse) {
           console.log('Service Worker: Serving search index from cache');
           return cachedResponse;
@@ -123,7 +127,7 @@ self.addEventListener('fetch', event => {
   }
 
   event.respondWith(
-    caches.match(event.request).then(cachedResponse => {
+    caches.match(event.request, { cacheName: CACHE_NAME }).then(cachedResponse => {
       // Return cached version if available
       if (cachedResponse) {
         console.log('Service Worker: Serving from cache:', event.request.url);
@@ -156,8 +160,8 @@ self.addEventListener('fetch', event => {
           ) {
             // Try offline page first, then fallback page
             return caches
-              .match(OFFLINE_PAGE)
-              .then(response => response || caches.match(FALLBACK_PAGE));
+              .match(OFFLINE_PAGE, { cacheName: CACHE_NAME })
+              .then(response => response || caches.match(FALLBACK_PAGE, { cacheName: CACHE_NAME }));
           }
 
           // For other requests, just fail silently

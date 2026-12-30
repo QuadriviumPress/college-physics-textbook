@@ -1,16 +1,24 @@
 {
   "files": {
-    ".bindery/README.md": "2a632144e921a06675ea9c95cb6dc175418997e60765797c01864beeefa6e674",
-    ".bindery/eleventy-reader.tgz": "3a27526b9407d9e34e1ff47cd92e956ecfdeb2c27faffb30f3b4eb03e7fa16f0",
+    ".bindery/README.md": "2cd492e97da016a2580fb86216a8892fc1dc77f5368f4d8464d2d00043b6add1",
+    ".bindery/check.mjs": "b13522686632fe653f6bd7955375925183cd81a3b3965d34b1a99f44aff4e1a7",
+    ".bindery/eleventy-reader.tgz": "22a775e6ff26be56cc875f0f07dd8d96a0370f6e9fcad949bd362455fb06dab5",
     ".bindery/eleventy-tools.tgz": "e930a513c7083048e4c6654d5b642d3a118ed5454a4c9d285f6e33acae0b4973",
-    ".github/actions/eleventy-setup/action.yml": "7aebc56c5ae6e35fd72898394042246ecbae8d633f885a5e09a5fecd9d045fb0",
+    ".github/actions/eleventy-setup/action.yml": "5344f3235dcc2dd04fff7713278cb1a9d2e09038e1dd630ce66e9837574f31f6",
     ".github/workflows/deploy.yml": "daf58db02e59293545e88e9910bc9e8fdbf69b67b1cfcb63d5b8aae493711757",
     "scripts/verify-site.mjs": "b3a2d5f296ce005221751852f27a8db0499c3fe6b48e3ca09b7f0ea8ae138a7c"
   },
+  "packageManager": "npm@11.20.0",
+  "packages": {
+    "@11ty/eleventy": "4.0.0-alpha.13",
+    "@quadriviumpress/eleventy-reader": "1.1.0",
+    "@quadriviumpress/eleventy-tools": "1.1.0"
+  },
   "scripts": {
     "book:assets": "npm run update:vendor --if-present",
+    "book:audit": "node .bindery/check.mjs",
     "book:build": "npm run book:assets && npm run build && npm run generate:search-index",
-    "book:check": "npm run book:build && npm run book:verify",
+    "book:check": "npm run book:audit && npm run book:build && npm run book:verify",
     "book:pdf": "node node_modules/@quadriviumpress/eleventy-tools/pdf.js college-physics-textbook",
     "book:release": "npm run book:check && npm run book:pdf && npm run book:check && node node_modules/@quadriviumpress/eleventy-tools/pdf.js college-physics-textbook --verify",
     "book:serve": "npm run book:assets && npm run serve",

@@ -46,6 +46,9 @@
      | url is required here to apply the pathPrefix exactly once. #}
   <script type="text/javascript">
     window.Book = {
+      flatToc: true,
+      chapterPdfs: {{ chapterPdfs | dump }},
+      completePdf: {{ completePdf | dump }},
       url: '{{ site.repositoryUrl }}',
       rootUrl: '{{ "/" | url | trimSlash }}',
       baseHref: '{{ "/" | url | trimSlash }}',

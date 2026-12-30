@@ -5,10 +5,11 @@
  * Optimized version that generates PDFs in parallel with smart ordering:
  * 1. Individual sections (fastest, parallel)
  * 2. Chapter intros (fast, parallel)
- * 3. Combined chapter PDFs (slowest, parallel with concurrency limit)
+ * 3. Combined chapter PDFs (qpdf, in summary order)
  */
 
 import fs from 'fs';
+import { execFileSync } from 'node:child_process';
 import path, { dirname } from 'path';
 import { fileURLToPath } from 'url';
 import { chromium } from '@playwright/test';
@@ -146,7 +147,8 @@ class ParallelPDFGenerator {
     await page.setViewportSize(this.viewport);
 
     try {
-      await page.goto(url, { waitUntil: 'networkidle', timeout: 60000 });
+      const response = await page.goto(url, { waitUntil: 'networkidle', timeout: 60000 });
+      if (!response?.ok()) throw new Error(`Failed to load ${url}`);
       await this.preparePage(page);
       await this.waitForMathJax(page);
       await page.waitForTimeout(this.additionalWait);
@@ -166,73 +168,22 @@ class ParallelPDFGenerator {
     }
   }
 
-  async generateCombinedPdf(browser, chapter) {
-    const context = await browser.newContext();
-    const page = await context.newPage();
-    await page.setViewportSize(this.viewport);
-
-    const chapterNum = String(chapter.chapterNumber).padStart(2, '0');
-    const outputPath = path.join(this.outputDir, `chapter-${chapterNum}-complete.pdf`);
-
-    try {
-      const urls = [this.fileToUrl(chapter.chapterFile)];
-      for (const section of chapter.sections) {
-        urls.push(this.fileToUrl(section.sectionFile));
-      }
-
-      let combinedHtml = `
-        <!DOCTYPE html>
-        <html>
-        <head>
-          <title>Chapter ${chapter.chapterNumber}: ${chapter.chapterTitle}</title>
-          <style>
-            body { font-family: serif; }
-            .chapter-break { page-break-before: always; }
-            h1 { font-size: 24pt; }
-            h2 { font-size: 18pt; }
-          </style>
-        </head>
-        <body>
-      `;
-
-      for (let i = 0; i < urls.length; i++) {
-        try {
-          await page.goto(urls[i], { waitUntil: 'networkidle', timeout: 200000 });
-          await this.waitForMathJax(page);
-
-          const content = await page.evaluate(() => {
-            const main =
-              document.querySelector('.markdown-section') ||
-              document.querySelector('main') ||
-              document.querySelector('article') ||
-              document.body;
-            return main.innerHTML;
-          });
-
-          combinedHtml += `<div class="${i > 0 ? 'chapter-break' : ''}">${content}</div>`;
-        } catch (_e) {
-          // Skip failed sections
-        }
-      }
-
-      combinedHtml += '</body></html>';
-
-      await page.setContent(combinedHtml, { waitUntil: 'networkidle' });
-      await page.waitForTimeout(this.mathJaxWaitTime);
-
-      await page.pdf({
-        ...this.pdfOptions,
-        path: outputPath,
-      });
-
-      this.stats.combined.success++;
-      return { success: true, title: chapter.chapterTitle };
-    } catch (e) {
-      this.stats.combined.failed++;
-      return { success: false, title: chapter.chapterTitle, error: e.message };
-    } finally {
-      await context.close();
-    }
+  // Assemble exactly the printed sections in summary order. Re-rendering their
+  // HTML dropped styles and could silently omit a section after a navigation error.
+  generateCombinedPdf(chapter) {
+    const stem = path.join(
+      this.outputDir,
+      `chapter-${String(chapter.chapterNumber).padStart(2, '0')}`
+    );
+    const inputs = [
+      `${stem}-intro.pdf`,
+      ...chapter.sections.map(
+        s => `${stem}-section-${String(s.sectionNumber).padStart(2, '0')}.pdf`
+      ),
+    ];
+    const output = `${stem}-complete.pdf`;
+    execFileSync('qpdf', ['--empty', '--pages', ...inputs, '--', output]);
+    this.stats.combined.success++;
   }
 
   async runParallel(tasks, maxConcurrency, label) {
@@ -343,16 +294,9 @@ class ParallelPDFGenerator {
 
       await this.runParallel(introTasks, this.maxConcurrency, 'PHASE 2: Chapter Intro PDFs');
 
-      // PHASE 3: Generate combined chapter PDFs (slowest)
-      const combinedTasks = [];
-      for (const chapter of chapters) {
-        const browserIndex = combinedTasks.length % browsers.length;
-        combinedTasks.push(() => this.generateCombinedPdf(browsers[browserIndex], chapter));
-      }
-
-      // Use lower concurrency for combined PDFs (they're heavier)
-      const combinedConcurrency = Math.max(2, Math.floor(this.maxConcurrency / 2));
-      await this.runParallel(combinedTasks, combinedConcurrency, 'PHASE 3: Combined Chapter PDFs');
+      // Never include a stale PDF from an earlier build after a render failure.
+      if (this.stats.sections.failed || this.stats.intros.failed) return false;
+      for (const chapter of chapters) this.generateCombinedPdf(chapter);
 
       // Print summary
       console.log(`\n${'='.repeat(60)}`);
