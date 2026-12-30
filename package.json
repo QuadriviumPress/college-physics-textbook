@@ -129,7 +129,9 @@
     "sharp": "^0.35.6",
     "vitest": "^5.1.2",
     "@quadriviumpress/eleventy-reader": "file:.bindery/eleventy-reader.tgz",
-    "@quadriviumpress/eleventy-tools": "file:.bindery/eleventy-tools.tgz"
+    "@quadriviumpress/eleventy-tools": "file:.bindery/eleventy-tools.tgz",
+    "domhandler": "^5.0.3",
+    "domutils": "4.1.2"
   },
   "lint-staged": {
     "*.js": [
@@ -139,5 +141,15 @@
     "*.{json,md,yml,yaml}": [
       "prettier --write"
     ]
+  },
+  "overrides": {
+    "cheerio": {
+      "domutils": "4.1.2",
+      "css-what": "8.1.0",
+      "parse5": "8.1.1",
+      "cheerio-select": {
+        "domutils": "file:./lib/domutils-compat"
+      }
+    }
   }
 }
