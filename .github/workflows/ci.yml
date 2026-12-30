@@ -128,7 +128,7 @@ jobs:
         run: npm run test:unit
 
       - name: Build with Eleventy
-        run: npx @11ty/eleventy
+        run: npm run book:check
 
       # Gate: the built HTML must contain no unconverted Kramdown/Liquid markers. HTML
       # comments are stripped first (an inert commented-out <figure markdown="1"> exists in
@@ -142,7 +142,7 @@ jobs:
           # `|| true` prevents `set -e` from aborting when the inner `grep -q`
           # (run after comment-stripping) finds no match on a file that the outer
           # grep flagged only because of an inert commented-out markdown="1".
-          leaks=$(for f in $(grep -rIl 'markdown="1"' _site 2>/dev/null); do \
+          leaks=$(grep -rIlZ 'markdown="1"' _site 2>/dev/null | while IFS= read -r -d '' f; do
             perl -0777 -pe 's/<!--.*?-->//gs' "$f" | grep -q 'markdown="1"' && echo "$f"; done || true)
           if [ -n "$leaks" ]; then echo "::error::leftover markdown=\"1\":"; echo "$leaks"; fail=1; fi
           if grep -rIEl '^\s*\{:' _site >/dev/null 2>&1; then \
@@ -156,11 +156,13 @@ jobs:
       - name: Write build summary
         if: always()
         run: |
-          echo "## CI Build Summary" >> $GITHUB_STEP_SUMMARY
-          echo "" >> $GITHUB_STEP_SUMMARY
-          echo "| Check | Status |" >> $GITHUB_STEP_SUMMARY
-          echo "|-------|--------|" >> $GITHUB_STEP_SUMMARY
-          echo "| **Lint** | ${{ needs.lint.result == 'success' && '✅ Passed' || '❌ Failed' }} |" >> $GITHUB_STEP_SUMMARY
-          echo "| **Content Checks** | ${{ needs.content-checks.result == 'success' && '✅ Passed' || '❌ Failed' }} |" >> $GITHUB_STEP_SUMMARY
-          echo "| **Physics Checks** | ${{ needs.physics-checks.result == 'success' && '✅ Passed' || '❌ Failed' }} |" >> $GITHUB_STEP_SUMMARY
-          echo "| **Build** | ${{ job.status == 'success' && '✅ Passed' || '❌ Failed' }} |" >> $GITHUB_STEP_SUMMARY
+          {
+            echo "## CI Build Summary"
+            echo ""
+            echo "| Check | Status |"
+            echo "|-------|--------|"
+            echo "| **Lint** | ${{ needs.lint.result == 'success' && '✅ Passed' || '❌ Failed' }} |"
+            echo "| **Content Checks** | ${{ needs.content-checks.result == 'success' && '✅ Passed' || '❌ Failed' }} |"
+            echo "| **Physics Checks** | ${{ needs.physics-checks.result == 'success' && '✅ Passed' || '❌ Failed' }} |"
+            echo "| **Build** | ${{ job.status == 'success' && '✅ Passed' || '❌ Failed' }} |"
+          } >> "$GITHUB_STEP_SUMMARY"
