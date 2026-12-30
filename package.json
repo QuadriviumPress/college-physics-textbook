@@ -100,7 +100,8 @@
     "book:verify": "node scripts/verify-site.mjs",
     "book:pdf": "node node_modules/@quadriviumpress/eleventy-tools/pdf.js college-physics-textbook",
     "book:release": "npm run book:check && npm run book:pdf && npm run book:check && node node_modules/@quadriviumpress/eleventy-tools/pdf.js college-physics-textbook --verify",
-    "book:audit": "node .bindery/check.mjs"
+    "book:audit": "node .bindery/check.mjs",
+    "book:clean": "node .bindery/clean.mjs"
   },
   "devDependencies": {
     "@11ty/eleventy": "4.0.0-alpha.13",
