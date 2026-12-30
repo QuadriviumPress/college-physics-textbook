@@ -1,5 +1,6 @@
 {
   "files": {
+    ".bindery/eleventy-reader.tgz": "3a27526b9407d9e34e1ff47cd92e956ecfdeb2c27faffb30f3b4eb03e7fa16f0",
     "scripts/verify-site.mjs": "f08953ef187a2815416a439c6105a11f97a871c589f38d42f0f7163f61025049"
   },
   "scripts": {

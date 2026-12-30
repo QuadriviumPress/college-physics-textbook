@@ -123,7 +123,8 @@
     "minisearch": "^7.2.0",
     "prettier": "^3.10.3",
     "sharp": "^0.35.6",
-    "vitest": "^5.1.2"
+    "vitest": "^5.1.2",
+    "@quadriviumpress/eleventy-reader": "file:.bindery/eleventy-reader.tgz"
   },
   "lint-staged": {
     "*.js": [

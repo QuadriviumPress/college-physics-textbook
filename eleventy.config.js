@@ -1,3 +1,4 @@
+import { addReader } from '@quadriviumpress/eleventy-reader';
 import { createMarkdown } from './lib/eleventy/markdown.js';
 
 // GitHub Pages serves this project site under /college-physics-textbook/ (D5). Vercel
@@ -7,6 +8,12 @@ import { createMarkdown } from './lib/eleventy/markdown.js';
 const PATH_PREFIX = process.env.VERCEL ? '/' : '/college-physics-textbook/';
 
 export default function (eleventyConfig) {
+  addReader(eleventyConfig, 'markdown');
+  for (const part of ['chtml', 'chtml.js']) {
+    eleventyConfig.addPassthroughCopy({
+      [`node_modules/@mathjax/mathjax-newcm-font/${part}`]: `assets/js/mathjax/fonts/mathjax-newcm-font/${part}`,
+    });
+  }
   // Input is the repo root, so drive input exclusions explicitly from .eleventyignore
   // rather than .gitignore (which would also drop tracked things we DO build). Eleventy
   // always ignores node_modules regardless.
