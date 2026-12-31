@@ -17,5 +17,5 @@ Install qpdf to assemble chapters from the introduction and section PDFs.
 Run `npx playwright install chromium` before a release. The release
 generates PDFs from the first build and checks them after the final build.
 
-Keep the package archives and lockfile together. They allow installation
-without a Bindery checkout. Review changes to local renderers separately.
+Run `npm exec -- eleventy-tools --help` to list shared commands.
+Keep the package archives and lockfile together until the npm release is available.
