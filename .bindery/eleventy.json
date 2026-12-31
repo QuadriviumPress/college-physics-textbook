@@ -1,11 +1,9 @@
 {
   "files": {
-    ".bindery/README.md": "e0ee6478649820b9f1855f48451d27445fe03bcdede08d6164f7ad71b5c9bd8c",
+    ".bindery/README.md": "dbee573a19fb9d689723ed3abbf40b11d94036126e332eecba690cbb58b3312b",
     ".bindery/book.json": "751c6f1b32858c7d00c03c0f41ce9aedea77c0e3f3ffe4e8d6857c6e179a68b2",
     ".bindery/check.mjs": "7ef7427a55a6eaa3483031d2d98e29567a56adf77fcd5eda86de0b7e8c5adf2d",
     ".bindery/clean.mjs": "e57db70e18de579b8a7eaad261e0f2fc145ef64020fb7d626739cb9d6e0de6d2",
-    ".bindery/eleventy-reader.tgz": "f355b6b3e8642ffa3ebbebb06bfe5233505cf5dfaabced21e1cac3f2286bc8c8",
-    ".bindery/eleventy-tools.tgz": "59f8674aa63fce01b7ecaee0ce9fc425ba74ee08c7473533dbd1dd2f163022ec",
     ".github/actions/eleventy-setup/action.yml": "5344f3235dcc2dd04fff7713278cb1a9d2e09038e1dd630ce66e9837574f31f6",
     ".github/workflows/deploy.yml": "2e9fda2a2668c1a3e0c14911a89cc09350e3d7cc1056f47c1862576b424e0857",
     "_includes/layouts/default.njk": "2ea5fe6cad03b685d93212e9cd197b6af636c9d0a3f3f79e4e099e8aaffc9145",
@@ -18,6 +16,10 @@
     "@11ty/eleventy": "4.0.0-alpha.13",
     "@quadriviumpress/eleventy-reader": "1.3.0",
     "@quadriviumpress/eleventy-tools": "1.3.0"
+  },
+  "registry": {
+    "@quadriviumpress/eleventy-reader": "sha512-qwm4AB8Fsc0k56tEg1h4tNlLKnTTrJkxFx4P/OoUWTyAmC4ajSCd1QggoSTV2EV5DAKZj6D6mjGVaPF6AenZ1Q==",
+    "@quadriviumpress/eleventy-tools": "sha512-P7oHdJzI77LIjGySCQdZRRNmtv6iPwYDqVydKOgv/ukm3C5geeOhLCy6X0Jf/oIgM/xjSb7SpUS0y5usnkZttg=="
   },
   "scripts": {
     "book:assets": "eleventy-tools assets",
