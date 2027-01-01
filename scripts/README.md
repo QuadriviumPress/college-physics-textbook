@@ -378,6 +378,18 @@ npm run convert:math-delimiters -- --apply  # Apply changes
 
 ---
 
+## Math diagnostics
+
+Pass options after `--` to customize the checks.
+
+```bash
+npm run find:latex -- --by-type
+npm run find:latex -- --verbose
+npm run find:latex -- --json latex-issues.json
+npm run check:array-delimiters -- --verbose
+npm run fix:math -- --verbose
+```
+
 ## Deployment Scripts (`deploy:*`)
 
 ### validate-deploy.js
@@ -387,7 +399,7 @@ Validates deployed site with Playwright browser tests.
 ```bash
 npm run deploy:validate           # Validate Vercel deployment
 npm run deploy:validate:github    # Validate GitHub Pages
-npm run deploy:validate:verbose   # Verbose output
+npm run deploy:validate -- --verbose   # Verbose output
 ```
 
 **Prerequisites:**
@@ -400,7 +412,8 @@ Navigates through all pages on the local dev server to detect errors during deve
 
 ```bash
 npm run crawl                     # Crawl all pages (quiet mode)
-npm run crawl:verbose             # Show detailed output for every page
+npm run crawl -- --verbose        # Show detailed output for every page
+npm run crawl -- --errors-only --concurrent 10
 ```
 
 **What it checks:**
